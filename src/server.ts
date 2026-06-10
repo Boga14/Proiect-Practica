@@ -125,7 +125,17 @@ app.post('/api/login', async (req: Request, res: Response): Promise<void> => {
     res.status(401).json({ error: 'Invalid credentials' });
     return;
   }
-  const ok = await bcrypt.compare(password, user.password);
+  let ok = false;
+  // Support both bcrypt-hashed passwords and plain-text (for seeded/test users)
+  try {
+    if (typeof user.password === 'string' && user.password.startsWith('$2')) {
+      ok = await bcrypt.compare(password, user.password);
+    } else {
+      ok = password === user.password;
+    }
+  } catch (e) {
+    ok = false;
+  }
   if (!ok) {
     res.status(401).json({ error: 'Invalid credentials' });
     return;
