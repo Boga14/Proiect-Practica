@@ -1,0 +1,19 @@
+<div class="container" *ngIf="produs">
+
+  <div class="left">
+    <img [src]="produs.imagine" />
+  </div>
+
+  <div class="right">
+    <h1>{{ produs.nume }}</h1>
+
+    <h3>Descriere</h3>
+    <p>{{ produs.descriere }}</p>
+
+    <h3>Specificații</h3>
+    <p>{{ produs.specificatii }}</p>
+
+    <button routerLink="/">⬅ Înapoi</button>
+  </div>
+
+</div>

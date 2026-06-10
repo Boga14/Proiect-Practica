@@ -1,0 +1,33 @@
+<div class="container">
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>🎮 Periferice Gaming Premium</h1>
+      <p>Descoperă cea mai bună selecție de echipamente gaming profesionale</p>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <div *ngFor="let categorie of periferice" class="category-section">
+    <div class="category-header">
+      <h2>{{ categorie.categorie }}</h2>
+      <span class="category-badge">{{ categorie.produse.length }} produse</span>
+    </div>
+
+    <div class="grid">
+      <div class="card" *ngFor="let produs of categorie.produse">
+        <div class="card-image-wrapper">
+          <span class="price-badge">${{ produs.pret }}</span>
+          <img [src]="produs.imagine" [routerLink]="['/produs', produs.id]" [alt]="produs.nume" />
+        </div>
+        <div class="card-content">
+          <h3 [routerLink]="['/produs', produs.id]">{{ produs.nume }}</h3>
+          <div class="card-footer">
+            <span>{{ categorie.categorie }}</span>
+            <span>→ Detalii</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

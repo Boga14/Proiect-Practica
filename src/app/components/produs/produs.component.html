@@ -1,0 +1,44 @@
+<div class="produs-container" *ngIf="produs; else notFound">
+  <div class="produs-header">
+    <h1>{{ produs.nume }}</h1>
+    <p class="categorie">{{ produs.categorie }}</p>
+  </div>
+
+  <div class="produs-content">
+    <!-- LEFT SIDE: Image -->
+    <div class="produs-image">
+      <img [src]="produs.imagine" [alt]="produs.nume" />
+    </div>
+
+    <!-- RIGHT SIDE: Specifications -->
+    <div class="produs-specs">
+      <div class="pret-section">
+        <span class="pret">{{ produs.pret | currency }}</span>
+      </div>
+
+      <p class="descriere">{{ produs.descriere }}</p>
+
+      <div class="specifications">
+        <h2>Specificații</h2>
+        <div class="specs-list">
+          <div class="spec-item" *ngFor="let spec of produs.specificatii | keyvalue">
+            <span class="spec-label">{{ spec.key }}:</span>
+            <span class="spec-value">{{ spec.value }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-add-cart">Adaugă în coș</button>
+        <button class="btn-back" routerLink="/">Înapoi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #notFound>
+  <div class="produs-container">
+    <p class="not-found">Produsul nu a fost găsit</p>
+    <button class="btn-back" routerLink="/">Înapoi la pagina principală</button>
+  </div>
+</ng-template>
