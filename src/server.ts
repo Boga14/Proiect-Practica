@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { join } from 'node:path';
 import fs from 'node:fs/promises';
 import jwt from 'jsonwebtoken';
@@ -63,26 +64,44 @@ function createToken(payload: object) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
 }
 
-function authMiddleware(req: any, res: any, next: any) {
+interface AuthRequest extends Request {
+  user?: any;
+}
+
+function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
   const auth = req.headers['authorization'];
-  if (!auth) return res.status(401).json({ error: 'Missing authorization' });
-  const parts = auth.split(' ');
-  if (parts.length !== 2 || parts[0] !== 'Bearer') return res.status(401).json({ error: 'Invalid authorization' });
+  if (!auth) {
+    res.status(401).json({ error: 'Missing authorization' });
+    return;
+  }
+  const parts = (auth as string).split(' ');
+  if (parts.length !== 2 || parts[0] !== 'Bearer') {
+    res.status(401).json({ error: 'Invalid authorization' });
+    return;
+  }
   try {
     const payload = jwt.verify(parts[1], JWT_SECRET) as any;
     req.user = payload;
     next();
+    return;
   } catch (e) {
-    return res.status(401).json({ error: 'Invalid token' });
+    res.status(401).json({ error: 'Invalid token' });
+    return;
   }
 }
 
 // Register endpoint
-app.post('/api/register', async (req, res) => {
+app.post('/api/register', async (req: Request, res: Response): Promise<void> => {
   const { email, password, name } = req.body || {};
-  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+  if (!email || !password) {
+    res.status(400).json({ error: 'Email and password required' });
+    return;
+  }
   const users = await readUsers();
-  if (users.find((u: any) => u.email === email)) return res.status(409).json({ error: 'User exists' });
+  if (users.find((u: any) => u.email === email)) {
+    res.status(409).json({ error: 'User exists' });
+    return;
+  }
   const salt = await bcrypt.genSalt(10);
   const hash = await bcrypt.hash(password, salt);
   const newUser = { id: Date.now(), email, password: hash, name: name || '' };
@@ -90,27 +109,42 @@ app.post('/api/register', async (req, res) => {
   await writeUsers(users);
   const token = createToken({ id: newUser.id, email: newUser.email });
   res.json({ token, user: { id: newUser.id, email: newUser.email, name: newUser.name } });
+  return;
 });
 
 // Login endpoint
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', async (req: Request, res: Response): Promise<void> => {
   const { email, password } = req.body || {};
-  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+  if (!email || !password) {
+    res.status(400).json({ error: 'Email and password required' });
+    return;
+  }
   const users = await readUsers();
   const user = users.find((u: any) => u.email === email);
-  if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+  if (!user) {
+    res.status(401).json({ error: 'Invalid credentials' });
+    return;
+  }
   const ok = await bcrypt.compare(password, user.password);
-  if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+  if (!ok) {
+    res.status(401).json({ error: 'Invalid credentials' });
+    return;
+  }
   const token = createToken({ id: user.id, email: user.email });
   res.json({ token, user: { id: user.id, email: user.email, name: user.name } });
+  return;
 });
 
 // Profile (protected)
-app.get('/api/profile', authMiddleware, async (req, res) => {
+app.get('/api/profile', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
   const users = await readUsers();
-  const user = users.find((u: any) => u.id === req.user.id);
-  if (!user) return res.status(404).json({ error: 'User not found' });
+  const user = users.find((u: any) => u.id === req.user?.id);
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
   res.json({ id: user.id, email: user.email, name: user.name });
+  return;
 });
 
 /**

@@ -1,0 +1,21 @@
+<div class="register-wrap">
+  <form (ngSubmit)="submit()">
+    <h2>Înregistrare</h2>
+    <label>
+      Nume
+      <input type="text" [(ngModel)]="name" name="name" />
+    </label>
+    <label>
+      Email
+      <input type="email" [(ngModel)]="email" name="email" required />
+    </label>
+    <label>
+      Parolă
+      <input type="password" [(ngModel)]="password" name="password" required />
+    </label>
+    <div class="actions">
+      <button type="submit" [disabled]="loading">{{ loading ? 'Se înregistrează...' : 'Register' }}</button>
+    </div>
+    <div class="error" *ngIf="error">{{ error }}</div>
+  </form>
+</div>

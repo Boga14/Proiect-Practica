@@ -1,0 +1,7 @@
+.register-wrap{max-width:520px;margin:32px auto;padding:20px;background:#fff;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+.register-wrap h2{margin:0 0 12px 0;font-size:20px}
+.register-wrap label{display:block;margin-bottom:10px;color:#333}
+.register-wrap input{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-top:6px}
+.actions{margin-top:14px}
+.actions button{background:#2563eb;color:#fff;padding:10px 14px;border:none;border-radius:6px;cursor:pointer}
+.error{color:#b00020;margin-top:8px}
